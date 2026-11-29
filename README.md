@@ -159,7 +159,7 @@ Two workflows in `.github/workflows/`. Every action is pinned to a commit SHA, a
   1. calls `ci.yml`, so nothing is deployed unless CI passed on the same commit;
   2. builds each image and pushes it to GHCR, tagged with the commit SHA (`ghcr.io/oliespineira/guidessystem-<service>:<sha>`);
   3. signs in to Azure with OIDC (no stored Azure password), sets the connection strings as Container Apps secrets and deploys both images, with `GIT_SHA` as an environment variable;
-  4. waits up to 5 minutes until both `/health` endpoints answer `"status":"ok"` with this commit's SHA;
+  4. retries up to 30 times, 10 seconds apart`/health` endpoints answer `"status":"ok"` with this commit's SHA;
   5. writes `ui/config.js` with the services' addresses and uploads `ui/` to the storage static website;
   6. if any step fails, puts the previous images back;
   7. runs an OWASP ZAP baseline scan of the live system (report-only; the reports are saved as run artifacts).
